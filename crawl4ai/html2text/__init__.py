@@ -509,23 +509,19 @@ class HTML2Text(html.parser.HTMLParser):
             self.o("]({url}{title})".format(url=escape_md(url), title=title))
 
         if tag == "a" and not self.ignore_links:
+            href = attrs.get("href", "")
+            is_contact_link = href.startswith("mailto:") or href.startswith("tel:")
+
+            if not is_contact_link:
+                return  # Ignore non-contact <a> tags completely
+
             if start:
                 self.inside_link = True
-                if (
-                    "href" in attrs
-                    and attrs["href"] is not None
-                    and not (self.skip_internal_links and attrs["href"].startswith("#"))
-                    and not (
-                        self.ignore_mailto_links and attrs["href"].startswith("mailto:")
-                    )
-                ):
-                    self.astack.append(attrs)
-                    self.maybe_automatic_link = attrs["href"]
-                    self.empty_link = True
-                    if self.protect_links:
-                        attrs["href"] = "<" + attrs["href"] + ">"
-                else:
-                    self.astack.append(None)
+                self.astack.append(attrs)
+                self.maybe_automatic_link = href
+                self.empty_link = True
+                if self.protect_links:
+                    attrs["href"] = "<" + href + ">"
             else:
                 self.inside_link = False
                 if self.astack:
