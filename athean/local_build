@@ -1,0 +1,23 @@
+#!/bin/bash
+
+BRANCH_NAME=v0.6
+
+if ! git checkout $BRANCH_NAME; then
+    echo "Failed to checkout branch $BRANCH_NAME"
+    exit 1
+fi
+
+# Build the Docker image
+echo "Building Docker image..."
+docker build -t crawl4ai:latest .
+
+# Stop any running container with the same name
+echo "Stopping any existing crawl4ai container..."
+docker stop crawl4ai 2>/dev/null || true
+docker rm crawl4ai 2>/dev/null || true
+
+# Run the new container
+echo "Starting new crawl4ai container..."
+docker run -d --name crawl4ai -p 11235:11235 crawl4ai:latest
+
+echo "Container crawl4ai has been rebuilt and restarted successfully!"

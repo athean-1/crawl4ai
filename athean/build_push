@@ -1,0 +1,13 @@
+BRANCH_NAME=main
+
+git checkout $BRANCH_NAME
+
+aws ecr get-login-password --region us-west-2 | docker login --username AWS --password-stdin 412381772789.dkr.ecr.us-west-2.amazonaws.com
+
+docker buildx build --platform linux/arm64 -t crawl4ai:latest --load .
+
+docker tag crawl4ai:latest 412381772789.dkr.ecr.us-west-2.amazonaws.com/crawl4ai:latest
+
+docker push 412381772789.dkr.ecr.us-west-2.amazonaws.com/crawl4ai:latest
+
+aws ecs update-service --cluster internal-services-cluster --service crawl4ai --force-new-deployment --no-cli-pager
